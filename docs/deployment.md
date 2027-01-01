@@ -1,7 +1,7 @@
 # Deployment
 
-RegLens was deployed to Google Cloud Run in Sydney on 2027-01-01 for a short demo, then to be removed.
-It was private: only the owner's Google account could open it.
+RegLens was deployed to Google Cloud Run in Sydney on 2027-01-01 for a short demo and
+removed the same day. It was private: only the owner's Google account could open it.
 
 ## Setup
 

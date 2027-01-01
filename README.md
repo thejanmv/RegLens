@@ -3,9 +3,10 @@
 Ask a question about Australian prudential regulation and get a short answer with the exact
 clause, or a clear "not found in the documents".
 
-**Status: in progress.** Four APRA documents and two invented internal policies are loaded.
+**Status: working, run locally.** Four APRA documents and two invented internal policies are loaded.
 Ingestion, search, access control, `/ask`, the web page, the answer tests, tracing, CI and the container image are built.
-It was deployed privately to Google Cloud Run for a short demo ([details](docs/deployment.md)).
+It ran privately on Google Cloud Run for a short demo on 2027-01-01 and was then taken down
+([details](docs/deployment.md)).
 
 ## Results so far
 
