@@ -5,7 +5,7 @@ clause, or a clear "not found in the documents".
 
 **Status: in progress.** Four APRA documents and two invented internal policies are loaded.
 Ingestion, search, access control, `/ask`, the web page, the answer tests, tracing, CI and the container image are built.
-Not done yet: deployment.
+It was deployed privately to Google Cloud Run for a short demo ([details](docs/deployment.md)).
 
 ## Results so far
 
@@ -53,6 +53,14 @@ How far to trust these numbers:
 The last one should be declined, because CPS 234 sets no password length.
 
 ![RegLens question page with a question box, three example questions and a notice that it is an AI system](docs/images/question-page.png)
+
+**An answer from the live service on Google Cloud**, with the clause and the exact words it relies on:
+
+![RegLens answering that a cyber security incident must be reported within 72 hours, quoting CPS 234 paragraph 35](docs/images/cited-answer.png)
+
+**The service on Cloud Run in Sydney**, private and limited to one instance:
+
+![Google Cloud Run page for the reglens service, showing it healthy in australia-southeast1](docs/images/cloud-run.png)
 
 **Every question is traced in Langfuse.** Identifiers are removed first: the email address typed into
 this test question was recorded only as `[EMAIL]`.
