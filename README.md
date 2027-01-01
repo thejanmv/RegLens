@@ -49,6 +49,11 @@ How far to trust these numbers:
 
 ## What it looks like running
 
+**The question page** says it is an AI system and what it covers, and offers three questions to try.
+The last one should be declined, because CPS 234 sets no password length.
+
+![RegLens question page with a question box, three example questions and a notice that it is an AI system](docs/images/question-page.png)
+
 **Every question is traced in Langfuse.** Identifiers are removed first: the email address typed into
 this test question was recorded only as `[EMAIL]`.
 
