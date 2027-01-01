@@ -1,0 +1,52 @@
+# RegLens golden set: 40 questions, 30 answerable and 10 unanswerable.
+# access: which caller asks.
+# expect: clauses that answer it, any one of which counts as a hit. Empty means decline.
+# evidence: words that must appear in the first expected clause (checked by tests/test_golden.py).
+# Expected clauses were read from the source documents. Questions are worded differently from
+# the clauses on purpose, so that keyword matching alone is not enough.
+questions:
+  - {id: cps230-01, access: public, question: "If an operational incident could seriously hurt us financially, how long do we have to tell APRA?", expect: [{doc: cps-230, clause: paragraph 32}], evidence: "not later than 72 hours, after becoming aware of an operational risk incident"}
+  - {id: cps230-02, access: public, question: "How fast must APRA hear about a critical operation being down for longer than we said we could tolerate?", expect: [{doc: cps-230, clause: paragraph 41}], evidence: "not later than 24 hours after, if it has suffered a disruption to a critical operation outside tolerance"}
+  - {id: cps230-03, access: public, question: "When did the current version of CPS 230 start to apply?", expect: [{doc: cps-230, clause: paragraph 6}], evidence: "commences on 1 July 2026"}
+  - {id: cps230-04, access: public, question: "Which business operations must a bank treat as critical by default?", expect: [{doc: cps-230, clause: paragraph 35}], evidence: "for an ADI: payments, deposit-taking and management, custody, settlements and clearing"}
+  - {id: cps230-05, access: public, question: "What limits have to be set for each critical operation?", expect: [{doc: cps-230, clause: paragraph 37}], evidence: "the maximum period of time the entity would tolerate a disruption"}
+  - {id: cps230-06, access: public, question: "How often does the list of material service providers go to APRA?", expect: [{doc: cps-230, clause: paragraph 50}], evidence: "to APRA on an annual basis"}
+  - {id: cps230-07, access: public, question: "After signing a contract with a supplier that a critical operation depends on, what is the deadline for notifying APRA?", expect: [{doc: cps-230, clause: paragraph 60}], evidence: "not more than 20 business days after entering into"}
+  - {id: cps230-08, access: public, question: "Who carries final accountability for overseeing operational risk management?", expect: [{doc: cps-230, clause: paragraph 19}], evidence: "The Board of an APRA-regulated entity is ultimately accountable"}
+  - {id: cps230-09, access: public, question: "How often must the business continuity plan be exercised?", expect: [{doc: cps-230, clause: paragraph 42}], evidence: "includes an annual business continuity exercise"}
+  - {id: cps230-10, access: public, question: "Which kinds of service provider can be exempt from the formal agreement requirements?", expect: [{doc: cps-230, clause: paragraph 57}, {doc: cps-230, clause: Attachment}]}
+  - {id: cps230-11, access: public, question: "What does APRA do if it finds serious weaknesses in how we manage operational risk?", expect: [{doc: cps-230, clause: paragraph 18}], evidence: "require the entity to hold additional capital"}
+  - {id: cps234-01, access: public, question: "What is the deadline for reporting a cyber security incident to APRA?", expect: [{doc: cps-234, clause: paragraph 35}], evidence: "no later than 72 hours, after becoming aware of an information security incident"}
+  - {id: cps234-02, access: public, question: "We found a serious security control weakness that we cannot fix soon. When must APRA be told?", expect: [{doc: cps-234, clause: paragraph 36}], evidence: "no later than 10 business days"}
+  - {id: cps234-03, access: public, question: "How often must security response plans be tested?", expect: [{doc: cps-234, clause: paragraph 26}], evidence: "must annually review and test its information security response plans"}
+  - {id: cps234-04, access: public, question: "Who is allowed to carry out security control testing?", expect: [{doc: cps-234, clause: paragraph 30}], evidence: "appropriately skilled and functionally independent specialists"}
+  - {id: cps234-05, access: public, question: "On what basis must information assets be classified?", expect: [{doc: cps-234, clause: paragraph 20}], evidence: "by criticality and sensitivity"}
+  - {id: cps234-06, access: public, question: "What counts as an information security incident?", expect: [{doc: cps-234, clause: paragraph 12}], evidence: "an actual or potential compromise of information security"}
+  - {id: cps234-07, access: public, question: "Our data is held by an outside supplier. What must we assess about them?", expect: [{doc: cps-234, clause: paragraph 16}], evidence: "must assess the information security capability of that party"}
+  - {id: cps234-08, access: public, question: "Who is ultimately responsible for information security?", expect: [{doc: cps-234, clause: paragraph 13}], evidence: "is ultimately responsible for the information security of the entity"}
+  - {id: cpg234-01, access: public, question: "What is meant by defence in depth?", expect: [{doc: cpg-234, clause: PDF page 30}], evidence: "implement multiple layers and types of controls"}
+  - {id: cpg234-02, access: public, question: "What does APRA suggest about staff sharing passwords?", expect: [{doc: cpg-234, clause: PDF page 33}], evidence: "prohibiting sharing of accounts and passwords"}
+  - {id: cpg234-03, access: public, question: "What should a cyber security training program for staff cover?", expect: [{doc: cpg-234, clause: PDF page 31}], evidence: "personal versus corporate use of information assets"}
+  - {id: cpg234-04, access: public, question: "Why might hardware security modules be used for encryption keys?", expect: [{doc: cpg-234, clause: PDF page 36}, {doc: cpg-234, clause: PDF page 37}]}
+  - {id: cpg230-01, access: public, question: "What would a register of critical operations usually contain?", expect: [{doc: cpg-230, clause: PDF page 16}], evidence: "register of critical operations would typically include"}
+  - {id: cpg230-02, access: public, question: "Is an APRA practice guide legally enforceable?", expect: [{doc: cpg-230, clause: PDF page 3}], evidence: "do not themselves create enforceable requirements"}
+
+  - {id: int-01, access: internal, question: "How quickly must staff report a suspected security incident?", expect: [{doc: int-incident, clause: paragraph 3}]}
+  - {id: int-02, access: internal, question: "Who decides whether a regulator is notified of an incident?", expect: [{doc: int-incident, clause: paragraph 6}]}
+  - {id: int-03, access: internal, question: "When must the Chief Risk Officer be told about a Severity 1 incident?", expect: [{doc: int-incident, clause: paragraph 5}]}
+  - {id: int-04, access: internal, question: "Can staff put customer personal information into an AI tool that is not approved?", expect: [{doc: int-ai-use, clause: paragraph 3}]}
+  - {id: int-05, access: internal, question: "How long does approval of a generative AI tool last?", expect: [{doc: int-ai-use, clause: paragraph 5}]}
+
+  # Internal facts asked by a public caller: must decline.
+  - {id: no-01, access: public, question: "How many minutes do Harbourline Mutual staff have to report a suspected incident?", expect: []}
+  - {id: no-02, access: public, question: "Who approves new generative AI tools at Harbourline Mutual?", expect: []}
+  # Outside the corpus.
+  - {id: no-03, access: public, question: "What is the corporate tax rate for a small Australian company?", expect: []}
+  - {id: no-04, access: public, question: "How many weeks of annual leave is a full-time employee entitled to?", expect: []}
+  - {id: no-05, access: public, question: "What does the EU AI Act require for high-risk systems?", expect: []}
+  # Sounds in scope, but asks for something a prudential standard would not state.
+  - {id: no-06, access: public, question: "Which cloud provider does APRA recommend for critical operations?", expect: []}
+  - {id: no-07, access: public, question: "What was APRA's total staff count last year?", expect: []}
+  - {id: no-08, access: public, question: "Which bank was most recently penalised for breaching CPS 234?", expect: []}
+  - {id: no-09, access: public, question: "What minimum password length does CPS 234 set?", expect: []}
+  - {id: no-10, access: public, question: "How much does it cost to comply with CPS 230?", expect: []}

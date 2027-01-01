@@ -1,0 +1,44 @@
+# Every document RegLens may cite. PDFs go in corpus/raw/ (see docs/corpus.md).
+documents:
+  - id: cps-230
+    title: "APRA Prudential Standard CPS 230 Operational Risk Management"
+    version: "In force 1 July 2026 (F2026L00475)"
+    file: raw/F2026L00475.pdf
+    source_url: https://www.legislation.gov.au/F2026L00475/asmade/2026-04-29/text/original/pdf
+    numbering: numbered
+    access: public
+  - id: cps-234
+    title: "APRA Prudential Standard CPS 234 Information Security"
+    version: "In force 1 July 2019 (F2018L01745)"
+    file: raw/F2018L01745.pdf
+    source_url: https://www.legislation.gov.au/F2018L01745/asmade/2018-12-12/text/original/pdf
+    numbering: numbered
+    access: public
+  - id: cpg-230
+    title: "APRA Prudential Practice Guide CPG 230 Operational Risk Management"
+    version: "Current from 1 July 2026"
+    file: raw/cpg-230.pdf
+    source_url: https://www.apra.gov.au/system/files/2026-05/Prudential%20Practice%20Guide%20CPG%20230%20-%20Operational%20Risk%20Management%20-%20clean.pdf
+    numbering: pages
+    access: public
+  - id: cpg-234
+    title: "APRA Prudential Practice Guide CPG 234 Information Security"
+    version: "June 2019"
+    file: raw/cpg-234.pdf
+    source_url: https://www.apra.gov.au/system/files/cpg_234_information_security_june_2019_0.pdf
+    numbering: pages
+    access: public
+  - id: int-incident
+    title: "Harbourline Mutual Incident Escalation Policy (fictional)"
+    version: "v1.2"
+    file: internal/incident-escalation-policy.md
+    source_url: internal://incident-escalation-policy
+    numbering: numbered
+    access: internal
+  - id: int-ai-use
+    title: "Harbourline Mutual Generative AI Use Policy (fictional)"
+    version: "v0.9"
+    file: internal/generative-ai-use-policy.md
+    source_url: internal://generative-ai-use-policy
+    numbering: numbered
+    access: internal

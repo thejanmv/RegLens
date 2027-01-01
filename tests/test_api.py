@@ -1,0 +1,124 @@
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+
+from reglens import api
+from reglens.config import Settings
+from reglens.llm import Completion, LLMUnavailable
+from reglens.models import Chunk
+
+CHUNK = Chunk(
+    id="d:p3",
+    doc_id="d",
+    doc_title="Doc",
+    version="1",
+    source_url="u",
+    clause="paragraph 3",
+    page=2,
+    access_level="public",
+    content="An entity must notify APRA within 72 hours.",
+)
+GOOD = json.dumps(
+    dict(
+        answerable=True,
+        answer="Within 72 hours.",
+        confidence="high",
+        citations=[dict(passage="P1", quote="must notify APRA within 72 hours")],
+    )
+)
+
+
+class FakeRetriever:
+    def __init__(self, chunks):
+        self.chunks, self.calls = chunks, []
+
+    def retrieve(self, question, access):
+        self.calls.append((question, access))
+        return self.chunks
+
+
+class FakeLLM:
+    def __init__(self, reply):
+        self.reply, self.calls = reply, 0
+
+    def complete_json(self, system, user, schema):
+        self.calls += 1
+        if isinstance(self.reply, Exception):
+            raise self.reply
+        return Completion(self.reply, 100, 20)
+
+
+@pytest.fixture
+def setup(monkeypatch):
+    settings = Settings(_env_file=None, internal_api_key=SecretStr("test-internal"))
+    monkeypatch.setattr(api, "get_settings", lambda: settings)
+
+    def make(chunks=(CHUNK,), reply=GOOD, limit=100):
+        state = api.app.state
+        state.retriever, state.llm = FakeRetriever(list(chunks)), FakeLLM(reply)
+        state.limiter = api.RateLimiter(limit)
+        return TestClient(api.app), state  # no context manager: lifespan is not run
+
+    return make
+
+
+def ask(client, question="When must an entity notify APRA?", **headers):
+    return client.post("/ask", json={"question": question}, headers=headers)
+
+
+def test_answer_has_citation_and_notice(setup):
+    client, _ = setup()
+    body = ask(client).json()
+    assert body["answered"] and body["citations"][0]["clause"] == "paragraph 3"
+    assert "Not legal advice" in body["notice"]
+
+
+def test_declines_without_calling_the_model_when_nothing_is_retrieved(setup):
+    client, state = setup(chunks=())
+    body = ask(client).json()
+    assert body["answered"] is False and body["citations"] == []
+    assert state.llm.calls == 0
+
+
+def test_declines_on_invented_citation(setup):
+    client, _ = setup(reply=GOOD.replace('72 hours"}', '24 hours"}'))
+    body = ask(client).json()
+    assert body["answered"] is False
+    assert "24" not in body["answer"]
+
+
+@pytest.mark.parametrize(
+    ("headers", "expected"),
+    [
+        ({}, ["public"]),
+        ({"X-API-Key": "wrong"}, ["public"]),
+        ({"X-Role": "internal"}, ["public"]),
+        ({"X-API-Key": "test-internal"}, ["public", "internal"]),
+    ],
+)
+def test_access_needs_the_server_secret(setup, headers, expected):
+    client, state = setup()
+    ask(client, **headers)
+    assert state.retriever.calls[0][1] == expected
+
+
+def test_identifiers_never_reach_retrieval_or_logs(setup, caplog):
+    client, state = setup()
+    with caplog.at_level("INFO", logger="reglens"):
+        ask(client, "My email is jo@example.com, when must we notify APRA?")
+    assert "jo@example.com" not in state.retriever.calls[0][0]
+    assert caplog.records and "jo@example.com" not in caplog.text
+
+
+def test_provider_failure_is_503_not_an_answer(setup):
+    client, _ = setup(reply=LLMUnavailable("provider returned 429"))
+    assert ask(client).status_code == 503
+
+
+def test_rate_limit_and_validation(setup):
+    client, _ = setup(limit=1)
+    assert ask(client, "hi").status_code == 422
+    assert ask(client).status_code == 200
+    assert ask(client).status_code == 429

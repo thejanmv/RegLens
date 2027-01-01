@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+# Source PDFs are fetched from the publishers, not redistributed here.
+corpus/raw/*
+!corpus/raw/.gitkeep
+
+# Personal planning document, kept on this computer only.
+RegLens-build-plan.pdf
