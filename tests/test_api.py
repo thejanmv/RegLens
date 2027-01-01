@@ -122,3 +122,19 @@ def test_rate_limit_and_validation(setup):
     assert ask(client, "hi").status_code == 422
     assert ask(client).status_code == 200
     assert ask(client).status_code == 429
+
+
+def test_page_is_served_with_ai_notice_and_locked_down_scripts(setup):
+    client, _ = setup()
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "You are using an AI system" in page.text
+    assert "default-src 'self'" in page.headers["content-security-policy"]
+    for asset in ("/static/app.js", "/static/style.css"):
+        assert asset in page.text
+        assert client.get(asset).status_code == 200
+
+
+def test_page_never_inserts_model_text_as_html():
+    script = (api.STATIC / "app.js").read_text()
+    assert not any(s in script for s in ("innerHTML", "outerHTML", "insertAdjacentHTML"))

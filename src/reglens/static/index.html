@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegLens</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>RegLens</h1>
+  <p>Ask about APRA's operational risk and information security rules. Every answer shows the clause it came from.</p>
+</header>
+
+<main>
+  <form id="form">
+    <label for="question">Your question</label>
+    <textarea id="question" rows="3" minlength="5" maxlength="500" required
+      placeholder="When must a cyber security incident be reported to APRA?"></textarea>
+    <div class="row">
+      <button id="submit" type="submit">Ask</button>
+      <span class="hint">Don't include personal or confidential details.</span>
+    </div>
+  </form>
+
+  <section id="examples" aria-label="Example questions">
+    <button type="button">What is the deadline for reporting a cyber security incident to APRA?</button>
+    <button type="button">Which business operations must a bank treat as critical?</button>
+    <button type="button">What minimum password length does CPS 234 set?</button>
+  </section>
+
+  <section id="result" aria-live="polite" hidden></section>
+</main>
+
+<footer>
+  <p><strong>You are using an AI system.</strong> It summarises public documents and can be wrong. This is not legal advice. Check the cited clause, and ask your compliance team or a qualified adviser before you act.</p>
+  <p>Covers CPS 230, CPS 234 and their practice guides, CPG 230 and CPG 234. A portfolio project, not affiliated with APRA.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

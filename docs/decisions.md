@@ -9,6 +9,7 @@ Where the build differs from the original plan, and why.
 | Hosted embedding and rerank models | `bge-small-en-v1.5` and `ms-marco-MiniLM-L-6-v2`, run in the app | Groq's model list shows neither type; local models cost nothing per call |
 | Microsoft Presidio | Patterns for email, phone, TFN, Medicare and card numbers | Much smaller app. **Limit: it does not catch names or addresses** |
 | Streamed answers | Whole answer at once | Groq does not stream with structured output, and citations are checked before anything is shown |
+| Streamlit page | One plain HTML page served by the API | Smaller app and one process; Streamlit holds a connection open, which uses up free hosting time |
 | A role sent by the caller | A secret key checked by the server | A caller could simply claim a role |
 | Deployment stays live | Deployed, documented, then removed | The owner's choice. Keep results, screenshots and the demo recording first |
 

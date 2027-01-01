@@ -4,8 +4,8 @@ Ask a question about Australian prudential regulation and get a short answer wit
 clause, or a clear "not found in the documents".
 
 **Status: in progress.** Four APRA documents and two invented internal policies are loaded.
-Ingestion, search, access control and `/ask` are built and tested. Not done yet: a run against the
-live model, answer-quality results, tracing, UI, CI and deployment.
+Ingestion, search, access control, `/ask` and the web page are built and tested. Not done yet: a run
+against the live model, answer-quality results, tracing, CI and deployment.
 
 ## Results so far
 
@@ -25,11 +25,14 @@ AI-generated summaries of public documents. Not legal advice.
 Needs Docker and [uv](https://docs.astral.sh/uv/).
 
 ```bash
+git config core.hooksPath .githooks   # blocks commits that contain keys
 cp .env.example .env        # add GROQ_API_KEY
 docker compose up -d --wait
 uv run reglens-ingest       # reports any document missing from corpus/raw
 uv run uvicorn reglens.api:app
 ```
+
+Then open http://localhost:8000.
 
 ## Test it
 

@@ -6,10 +6,13 @@ import uuid
 from collections import deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from threading import Lock
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from reglens import answer as answering
 from reglens import embeddings
@@ -21,6 +24,12 @@ from reglens.retrieval import Retriever
 from reglens.store import Store
 
 logger = logging.getLogger("reglens")
+STATIC = Path(__file__).parent / "static"
+PAGE_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
 
 
 class RateLimiter:
@@ -55,6 +64,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="RegLens", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 def caller_access(x_api_key: Annotated[str | None, Header()] = None) -> list[AccessLevel]:
@@ -63,6 +73,11 @@ def caller_access(x_api_key: Annotated[str | None, Header()] = None) -> list[Acc
     if expected and x_api_key and hmac.compare_digest(x_api_key.encode(), expected.encode()):
         return ["public", "internal"]
     return ["public"]
+
+
+@app.get("/", include_in_schema=False)
+def page() -> FileResponse:
+    return FileResponse(STATIC / "index.html", headers=PAGE_HEADERS)
 
 
 @app.get("/health")
