@@ -22,3 +22,14 @@ Where the build differs from the original plan, and why.
 
 This proves the quote is real. It does not prove the sentence follows from it, which is what the
 faithfulness eval is for.
+
+## What is traced
+
+Each question sends one trace to Langfuse: the clauses found, the model call with its token counts,
+the answer, the time each step took and why it declined, if it did. The trace ID matches the one
+returned with the answer.
+
+- Emails, phone numbers and ID numbers are removed first. **Names and addresses are not caught.**
+- For callers with internal access, the question and answer are withheld and only clause IDs are
+  sent, so internal policy text stays out of Langfuse.
+- Without Langfuse keys, tracing is off and nothing is sent.

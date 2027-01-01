@@ -106,5 +106,14 @@ def verify(raw: str, chunks: Sequence[Chunk]) -> tuple[DraftAnswer, list[Citatio
     return draft, citations
 
 
+def decline_reason(raw: str) -> str:
+    """Why verify returned None: the model said no, or its output failed the checks."""
+    try:
+        draft = DraftAnswer.model_validate_json(raw)
+    except ValidationError:
+        return "invalid_output"
+    return "citation_check_failed" if draft.answerable else "model_declined"
+
+
 def generate(llm: JsonLLM, question: str, chunks: Sequence[Chunk]) -> Completion:
     return llm.complete_json(SYSTEM, build_prompt(question, chunks), SCHEMA)

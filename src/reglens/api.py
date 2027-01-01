@@ -22,6 +22,7 @@ from reglens.models import AccessLevel, AskRequest, AskResponse
 from reglens.redact import redact
 from reglens.retrieval import Retriever
 from reglens.store import Store
+from reglens.tracing import make_tracer, shareable
 
 logger = logging.getLogger("reglens")
 STATIC = Path(__file__).parent / "static"
@@ -59,7 +60,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.groq_api_key.get_secret_value(), settings.groq_base_url, settings.answer_model
     )
     app.state.limiter = RateLimiter(settings.requests_per_minute)
+    app.state.tracer = make_tracer(settings)
     yield
+    app.state.tracer.shutdown()  # sends anything still queued
     store.close()
 
 
@@ -99,31 +102,45 @@ def ask(
         raise HTTPException(429, "Too many questions right now. Try again in a minute.")
     trace_id = uuid.uuid4().hex
     question = redact(body.question)
-    chunks = state.retriever.retrieve(question, access)
-    log: dict[str, object] = {
-        "trace_id": trace_id,
-        "access": access,
-        "question": question,
-        "retrieved": [c.id for c in chunks],
-    }
+    log: dict[str, object] = {"trace_id": trace_id, "access": access, "question": question}
     verified = None
-    try:
-        if chunks:
-            completion = answering.generate(state.llm, question, chunks)
-            verified = answering.verify(completion.text, chunks)
+    outcome = "error"
+    with state.tracer.start_as_current_observation(
+        name="ask", trace_context={"trace_id": trace_id}, input=shareable(question, access)
+    ) as trace:
+        try:
+            with state.tracer.start_as_current_observation(
+                name="retrieve", as_type="retriever"
+            ) as step:
+                chunks = state.retriever.retrieve(question, access)
+                log["retrieved"] = [c.id for c in chunks]
+                step.update(output=log["retrieved"])
+            outcome = "nothing_retrieved"
+            if chunks:
+                outcome = "error"
+                with state.tracer.start_as_current_observation(
+                    name="generate", as_type="generation", model=state.llm.model
+                ) as step:
+                    completion = answering.generate(state.llm, question, chunks)
+                    usage = {"input": completion.input_tokens, "output": completion.output_tokens}
+                    step.update(output=shareable(completion.text, access), usage_details=usage)
+                log["tokens"] = usage
+                verified = answering.verify(completion.text, chunks)
+                outcome = "answered" if verified else answering.decline_reason(completion.text)
+        except LLMUnavailable as exc:
+            log["error"] = str(exc)
+            raise HTTPException(503, "The model is unavailable. Try again shortly.") from exc
+        finally:
             log |= {
-                "input_tokens": completion.input_tokens,
-                "output_tokens": completion.output_tokens,
+                "outcome": outcome,
+                "latency_ms": round((time.perf_counter() - started) * 1000),
             }
-    except LLMUnavailable as exc:
-        log["error"] = str(exc)
-        raise HTTPException(503, "The model is unavailable. Try again shortly.") from exc
-    finally:
-        log |= {
-            "answered": verified is not None,
-            "latency_ms": round((time.perf_counter() - started) * 1000),
-        }
-        logger.info(json.dumps(log))
+            shown = verified[0].answer if verified else answering.NOT_FOUND
+            trace.update(
+                output=None if outcome == "error" else shareable(shown, access),
+                metadata={"outcome": outcome, "access": ",".join(access)},
+            )
+            logger.info(json.dumps(log))
     if verified is None:
         return AskResponse(
             answered=False,

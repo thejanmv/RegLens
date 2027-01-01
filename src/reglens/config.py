@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     internal_api_key: SecretStr = SecretStr("")
     embed_model: str = "BAAI/bge-small-en-v1.5"
     rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    langfuse_public_key: str = ""
+    langfuse_secret_key: SecretStr = SecretStr("")
+    langfuse_host: str = "https://cloud.langfuse.com"
     requests_per_minute: int = 10
 
 
