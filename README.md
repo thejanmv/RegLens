@@ -4,8 +4,8 @@ Ask a question about Australian prudential regulation and get a short answer wit
 clause, or a clear "not found in the documents".
 
 **Status: in progress.** Four APRA documents and two invented internal policies are loaded.
-Ingestion, search, access control, `/ask`, the web page, the answer tests and tracing are built.
-Not done yet: CI and deployment.
+Ingestion, search, access control, `/ask`, the web page, the answer tests, tracing and CI are built.
+Not done yet: deployment.
 
 ## Results so far
 
@@ -47,6 +47,18 @@ How far to trust these numbers:
   off; the length limit was raised and the run continued.
 - With 30 questions, one question moves a score by about 3 points.
 
+## What it looks like running
+
+**Every question is traced in Langfuse.** Identifiers are removed first: the email address typed into
+this test question was recorded only as `[EMAIL]`.
+
+![Langfuse trace list showing one question, with the email address replaced by a placeholder, and its answer](docs/images/langfuse-trace.png)
+
+**The documents are stored clause by clause in Postgres on Neon**, 231 passages in all, each with its
+source, version and clause.
+
+![Neon table view of the chunks table, showing passages from APRA CPG 230 with their source and page](docs/images/neon-chunks.png)
+
 AI-generated summaries of public documents. Not legal advice.
 
 ## Run it locally
@@ -70,7 +82,9 @@ docker compose exec db createdb -U reglens reglens_test
 TEST_DATABASE_URL=postgresql://reglens:reglens@localhost:5433/reglens_test uv run pytest
 ```
 
-Without `TEST_DATABASE_URL`, the database tests are skipped. To measure again:
+Without `TEST_DATABASE_URL`, the database tests are skipped. GitHub runs these tests on every push,
+with a scan for leaked keys and for known problems in packages. It does not have the APRA PDFs, so
+the test that checks expected clauses against the real text runs only on a computer that does. To measure again:
 
 ```bash
 uv run python evals/run_retrieval.py   # search only, no model calls
