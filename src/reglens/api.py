@@ -55,6 +55,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     store = Store(settings.database_url.get_secret_value())
     app.state.store = store
+    embeddings.warm_up()
     app.state.retriever = Retriever(store, embeddings.embed_query, embeddings.rerank_scores)
     app.state.llm = GroqClient(
         settings.groq_api_key.get_secret_value(), settings.groq_base_url, settings.answer_model

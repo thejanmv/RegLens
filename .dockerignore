@@ -1,0 +1,7 @@
+# Nothing enters the image unless it is listed here, so .env and the PDFs cannot.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+**/__pycache__

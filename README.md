@@ -4,7 +4,7 @@ Ask a question about Australian prudential regulation and get a short answer wit
 clause, or a clear "not found in the documents".
 
 **Status: in progress.** Four APRA documents and two invented internal policies are loaded.
-Ingestion, search, access control, `/ask`, the web page, the answer tests, tracing and CI are built.
+Ingestion, search, access control, `/ask`, the web page, the answer tests, tracing, CI and the container image are built.
 Not done yet: deployment.
 
 ## Results so far
@@ -74,6 +74,20 @@ uv run uvicorn reglens.api:app
 ```
 
 Then open http://localhost:8000.
+
+## Run it as a container
+
+```bash
+docker build -t reglens .
+docker run --rm --env-file .env -p 127.0.0.1:8080:8080 reglens
+```
+
+`DATABASE_URL` must be reachable from inside the container: a hosted database works, `localhost` does
+not. The image holds the code and search models only. Keys are passed in when it starts.
+
+Measured on a laptop on 2027-01-01, limited to 1 CPU and 1 GB, one question each: ready in 2.3 s,
+peak memory 365 MB (457 MB for the amd64 image, which was emulated). The amd64 image is about 275 MB
+compressed.
 
 ## Test it
 

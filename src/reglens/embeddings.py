@@ -30,3 +30,9 @@ def embed_query(text: str) -> list[float]:
 
 def rerank_scores(query: str, texts: Sequence[str]) -> list[float]:
     return [float(s) for s in _reranker().rerank(query, list(texts))]
+
+
+def warm_up() -> None:
+    """Load both models now rather than during someone's first question."""
+    embed_query("warm up")
+    rerank_scores("warm up", ["warm up"])

@@ -33,3 +33,12 @@ returned with the answer.
 - For callers with internal access, the question and answer are withheld and only clause IDs are
   sent, so internal policy text stays out of Langfuse.
 - Without Langfuse keys, tracing is off and nothing is sent.
+
+## The container
+
+- `.dockerignore` blocks everything except a short list, so a new secret file is left out by default.
+- The search models are inside the image. A cold start downloads nothing, and the app is not marked
+  ready until both models are loaded.
+- It runs as a user without admin rights, and was tested with a read-only file system.
+- Base images are pinned by digest. They need updating by hand to pick up security fixes.
+- Free image storage is 0.5 GB, so only the newest image should be kept there.
