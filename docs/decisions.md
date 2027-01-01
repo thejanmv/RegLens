@@ -17,8 +17,8 @@ Where the build differs from the original plan, and why.
 
 1. The access filter is in the SQL of both searches, so hidden text never reaches the model.
 2. The model must quote each passage it cites.
-3. Code checks that the passage was retrieved and that the quote appears in it. If any citation
-   fails, RegLens declines.
+3. Code checks that each quote appears word for word in a retrieved passage, and links to the
+   passage it is really in. If any quote is not found, RegLens declines.
 
 This proves the quote is real. It does not prove the sentence follows from it, which is what the
 faithfulness eval is for.

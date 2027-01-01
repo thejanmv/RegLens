@@ -5,7 +5,7 @@ if git diff --cached --name-only --diff-filter=d | grep -E '(^|/)\.env($|\.)' | 
   echo "Blocked: a .env file is staged. Run: git restore --staged .env" >&2
   exit 1
 fi
-if git diff --cached -U0 | grep -qE '^\+.*(gsk_[A-Za-z0-9]{20,}|(API|SECRET)_KEY=[A-Za-z0-9_-]{16,}|BEGIN [A-Z ]*PRIVATE KEY)'; then
+if git diff --cached -U0 | grep -qE '^\+.*(gsk_[A-Za-z0-9]{20,}|[sp]k-lf-[A-Za-z0-9-]{16,}|postgres(ql)?://[^@ ]+@[^ ]*neon\.tech|(API|SECRET)_KEY=[A-Za-z0-9_-]{16,}|BEGIN [A-Z ]*PRIVATE KEY)'; then
   echo "Blocked: staged changes contain something that looks like a key." >&2
   exit 1
 fi

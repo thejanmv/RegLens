@@ -4,19 +4,48 @@ Ask a question about Australian prudential regulation and get a short answer wit
 clause, or a clear "not found in the documents".
 
 **Status: in progress.** Four APRA documents and two invented internal policies are loaded.
-Ingestion, search, access control, `/ask` and the web page are built and tested. Not done yet: a run
-against the live model, answer-quality results, tracing, CI and deployment.
+Ingestion, search, access control, `/ask`, the web page and the answer tests are built. Not done
+yet: tracing, CI and deployment.
 
 ## Results so far
 
-Search only, on 30 answerable questions ([details and misses](evals/results/retrieval.md)):
+### Search
+
+On 30 answerable questions ([details and misses](evals/results/retrieval.md)):
 
 | Search | Right clause in top 5 | Right clause first |
 |---|---|---|
 | Vector only (baseline) | 22/30 (73%) | 15/30 (50%) |
 | Hybrid + rerank | 27/30 (90%) | 21/30 (70%) |
 
-With 30 questions, one question moves a score by about 3 points.
+### Answers
+
+All 40 questions, 10 of which should be declined ([current run](evals/results/answers.md),
+[first run](evals/results/answers-first-run.md)):
+
+| Measure | First run | After fixes |
+|---|---|---|
+| Declined when it should | 10/10 | 10/10 |
+| Answered when it should | 23/30 | 29/30 |
+| Cites an expected clause | 20/23 | 27/29 |
+| Supported by its citations, marked by a model | 23/23 | 29/29 |
+| Supported by its citations, read by the developer's AI assistant | 22/23 | 28/29 |
+
+In the first run the quote check blocked seven answers that looked right. Footnote numbers were
+stuck inside sentences in the PDFs, and the model shortened quotes or named the wrong passage. The
+fixes: clean the footnotes, ask for exact unbroken quotes, and point a real quote at the passage it
+is in. A quote must still match the text word for word.
+
+How far to trust these numbers:
+
+- **The fixes were made after seeing these questions**, so the second column is optimistic. There
+  is no held-out set yet.
+- The marking model missed a problem in both runs. It is a smaller model from the same family as
+  the one that answers. In the current run, `cps234-06` lists examples of an incident instead of
+  giving the definition in CPS 234 paragraph 12, and blurs what counts.
+- The current run was done in two parts. It stopped at question 18 because long answers were cut
+  off; the length limit was raised and the run continued.
+- With 30 questions, one question moves a score by about 3 points.
 
 AI-generated summaries of public documents. Not legal advice.
 
@@ -41,10 +70,11 @@ docker compose exec db createdb -U reglens reglens_test
 TEST_DATABASE_URL=postgresql://reglens:reglens@localhost:5433/reglens_test uv run pytest
 ```
 
-Without `TEST_DATABASE_URL`, the database tests are skipped. To measure search again:
+Without `TEST_DATABASE_URL`, the database tests are skipped. To measure again:
 
 ```bash
-uv run python evals/run_retrieval.py
+uv run python evals/run_retrieval.py   # search only, no model calls
+uv run python evals/run_answers.py     # uses up to 80 of Groq's free daily requests
 ```
 
 See [decisions](docs/decisions.md) and [source documents](docs/corpus.md).

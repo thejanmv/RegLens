@@ -61,9 +61,27 @@ def test_footers_footnotes_and_attachment():
         "for seven years.\n2. Review yearly.\nAttachment \u2013 Exempt providers\nCentral banks",
     ]
     first, second, attachment = chunk_document(make(), pages)
-    assert "keep a record\nfor seven years." in first.content
+    assert first.content.startswith("Report it to the Board, and\nkeep a record\nfor seven years.")
     assert first.content.endswith("Footnote 1: Board means the directors\nof the entity.")
     assert second.content == "Review yearly."
     assert second.heading == "Reporting"
     assert attachment.clause == "Attachment"
     assert "Central banks" in attachment.content
+
+
+def test_guide_footnote_markers_go_but_other_numbers_stay():
+    page = (
+        "Classify by criticality 1 and sensitivity. See CPS 234 paragraph 1.\n"
+        "1 Criticality is\nimpact."
+    )
+    (only,) = chunk_document(make("pages"), [page + " More text here." * 3])
+    assert "criticality and sensitivity. See CPS 234 paragraph 1." in only.content
+    assert "Footnote 1: Criticality is" in only.content
+
+
+def test_guide_footnote_numbers_on_their_own_line():
+    lines = ["Rate by criticality", "1", "and sensitivity", "2", ". " + "Then review it. " * 6]
+    page = "\n".join([*lines, "1", "Impact of a loss.", "2", "Impact of a leak."])
+    (only,) = chunk_document(make("pages"), [page])
+    assert "Rate by criticality\nand sensitivity\n. Then" in only.content
+    assert only.content.endswith("Footnote 1: Impact of a loss.\nFootnote 2: Impact of a leak.")

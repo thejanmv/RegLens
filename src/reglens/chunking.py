@@ -60,6 +60,11 @@ def _emit(doc: Document, label: str, key: str, heading: str, page: int, text: st
     ]
 
 
+def _marker(number: int) -> re.Pattern[str]:
+    """A footnote number straight after a word or punctuation, as in "The Board4 of"."""
+    return re.compile(rf"(?<=[A-Za-z.,;:)\u2019]) ?{number}(?=[\s.,;)]|$)")
+
+
 @dataclass
 class _Clause:
     label: str
@@ -130,9 +135,12 @@ def chunk_numbered(doc: Document, pages: list[str]) -> list[Chunk]:
         if not clauses:
             continue
         for number, text in notes:
+            # PDFs of the standards print markers with no space; "paragraph 3" is not a marker.
             marker = re.compile(rf"(?<=[A-Za-z.,;:)\u2019]){number}(?!\d)")
             on_page = [c for c in clauses if c.page <= page_no <= c.last_page]
             owner = next((c for c in on_page if marker.search("\n".join(c.lines))), clauses[-1])
+            # Left in place, the number breaks up sentences that an answer needs to quote.
+            owner.lines = marker.sub("", "\n".join(owner.lines), count=1).split("\n")
             owner.notes.append(f"Footnote {number}: {text}")
             next_note = number + 1
 
@@ -143,11 +151,41 @@ def chunk_numbered(doc: Document, pages: list[str]) -> list[Chunk]:
     return chunks
 
 
+def _join_bare_numbers(lines: list[str], expected: int) -> list[str]:
+    """Some PDFs print footnote numbers on their own line, once in the text and once below it.
+
+    Rejoin the first to the word before it and the last to the note after it.
+    """
+    while True:
+        at = [i for i, line in enumerate(lines) if line == str(expected)]
+        if len(at) < 2 or at[0] == 0 or at[-1] + 1 >= len(lines):
+            return lines
+        first, last = at[0], at[-1]
+        lines = [
+            *lines[: first - 1],
+            f"{lines[first - 1]} {expected}",
+            *lines[first + 1 : last],
+            f"{expected} {lines[last + 1]}",
+            *lines[last + 2 :],
+        ]
+        expected += 1
+
+
 def chunk_pages(doc: Document, pages: list[str]) -> list[Chunk]:
     chunks: list[Chunk] = []
+    next_note = 1
     for page_no, page in enumerate(pages, 1):
-        text = "\n".join(re.sub(r"[ \t]+", " ", ln).strip() for ln in page.splitlines())
-        text = re.sub(r"\n{2,}", "\n", text).strip()
+        cleaned = (re.sub(r"[ \t]+", " ", line).strip() for line in page.splitlines())
+        lines = _join_bare_numbers([line for line in cleaned if line], next_note)
+        body, notes = _split_footnotes(lines, next_note)
+        text = "\n".join(body)
+        for number, note in notes:
+            marked = _marker(number).sub("", text, count=1)
+            if marked == text:  # no marker on this page, so this was not a footnote
+                text = f"{text}\n{number} {note}"
+                continue
+            text = f"{marked}\nFootnote {number}: {note}"
+            next_note = number + 1
         is_contents = text.count("....") > 3
         if len(text) >= 80 and not is_contents:
             chunks.extend(_emit(doc, f"PDF page {page_no}", f"pg{page_no}", "", page_no, text))

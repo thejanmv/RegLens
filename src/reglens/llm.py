@@ -28,7 +28,8 @@ class GroqClient:
         body = {
             "model": self.model,
             "temperature": 0,
-            "max_completion_tokens": 1500,
+            # Includes the model's hidden reasoning. At 1500, longer answers were cut off mid-JSON.
+            "max_completion_tokens": 3000,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
